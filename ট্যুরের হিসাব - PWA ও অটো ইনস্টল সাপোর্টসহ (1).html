@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ট্যুরের হিসাব" />
+  <title>ট্যুরের হিসাব - ১০ জনের গ্রুপ ট্যুর অ্যাপ</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Hind Siliguri for clean modern Bangla typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Hind Siliguri"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Hind Siliguri', sans-serif;
+      background-color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Hide scrollbars nicely for mobile horizontal chips */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth bottom sheet & modal transitions */
+    .modal-backdrop {
+      background-color: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+    }
+
+    /* Safe area bottom padding for notched phones */
+    .pb-safe {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5rem);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- App Container (Centered mobile-app shell on desktop) -->
+  <div class="max-w-lg mx-auto min-h-screen bg-slate-50 shadow-xl relative flex flex-col">
+
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-emerald-700 to-teal-600 text-white shadow-md">
+      <div class="px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+            <i data-lucide="compass" class="w-5 h-5 text-white"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 id="headerTourName" class="text-lg font-bold leading-tight truncate">সাজেক / কক্সবাজার ট্যুর</h1>
+            <p class="text-xs text-emerald-100 leading-tight" id="headerMemberCount">১০ জন সদস্য • অটো সেভ চালু</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openInstallModal()" title="ফোনে ইনস্টল করার নিয়ম" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 transition active:scale-95">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </button>
+          <button onclick="openSettingsModal()" title="ট্যুর সেটিংস ও ব্যাকআপ" class="p-2 rounded-lg bg-white/15 hover:bg-white/25 transition active:scale-95">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-4 pt-4 pb-safe space-y-4">
+
+      <!-- PWA Install Banner (Always accessible until installed) -->
+      <div id="pwaInstallBanner" class="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-3 flex items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <div class="text-sm font-bold text-emerald-900 truncate">অ্যাপটি ফোনে ইনস্টল করুন</div>
+            <div class="text-[11px] text-emerald-700 truncate">অফলাইনেও দ্রুত ব্যবহার করতে হোমস্ক্রিনে রাখুন</div>
+          </div>
+        </div>
+        <button onclick="triggerPwaInstall()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0 shadow-sm active:scale-95 transition">
+          ইনস্টল করুন
+        </button>
+      </div>
+
+      <!-- ================= TAB 1: DASHBOARD & SUMMARY ================= -->
+      <section id="tab-dashboard" class="space-y-4">
+        <!-- Main Cash Balance Card -->
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 text-white p-4 shadow-lg relative overflow-hidden">
+          <div class="absolute -right-6 -top-6 w-28 h-28 bg-white/10 rounded-full blur-md"></div>
+          <div class="relative z-10">
+            <div class="flex items-center justify-between">
+              <span class="text-sm text-emerald-100 font-medium">অবশিষ্ট ফান্ড / ক্যাশ</span>
+              <span class="text-xs px-2 py-0.5 rounded-full bg-white/20 font-medium" id="avgPerPersonBadge">জনপ্রতি গ্রুপ খরচ: ৳০</span>
+            </div>
+            <div class="mt-1 flex items-baseline gap-1">
+              <span class="text-3xl font-bold tracking-tight" id="kpiRemainingCash">৳ ০</span>
+            </div>
+            <div class="mt-3 pt-3 border-t border-white/20 grid grid-cols-3 gap-2 text-center">
+              <div>
+                <div class="text-[11px] text-emerald-100">মোট জমা</div>
+                <div class="text-sm font-bold" id="kpiTotalDeposit">৳ ০</div>
+              </div>
+              <div class="border-x border-white/20">
+                <div class="text-[11px] text-emerald-100">গ্রুপ খরচ</div>
+                <div class="text-sm font-bold" id="kpiTotalShared">৳ ০</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-emerald-100">একক খরচ</div>
+                <div class="text-sm font-bold" id="kpiTotalPersonal">৳ ০</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Action Buttons -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="switchTab('add-expense')" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition active:scale-95">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span>নতুন খরচ যোগ</span>
+          </button>
+          <button onclick="openDepositModal()" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold shadow-sm transition active:scale-95">
+            <i data-lucide="wallet" class="w-4 h-4"></i>
+            <span>টাকা জমা যোগ</span>
+          </button>
+        </div>
+
+        <!-- Extra Metrics Row -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-100">
+            <div class="flex items-center gap-2 text-slate-500 text-xs font-medium">
+              <i data-lucide="receipt" class="w-3.5 h-3.5 text-amber-500"></i>
+              মোট খরচ (গ্রুপ + একক)
+            </div>
+            <div class="mt-1 text-lg font-bold text-slate-800" id="kpiGrandTotalExpense">৳ ০</div>
+          </div>
+          <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-100">
+            <div class="flex items-center gap-2 text-slate-500 text-xs font-medium">
+              <i data-lucide="list-checks" class="w-3.5 h-3.5 text-teal-600"></i>
+              মোট এন্ট্রি সংখ্যা
+            </div>
+            <div class="mt-1 text-lg font-bold text-slate-800" id="kpiTotalEntries">০ টি</div>
+          </div>
+        </div>
+
+        <!-- Per-Person Quick Ledger Preview -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="users" class="w-4 h-4 text-emerald-600"></i>
+              প্রত্যেকের হিসাব (সংক্ষেপে)
+            </h2>
+            <button onclick="switchTab('ledger')" class="text-xs font-semibold text-emerald-600 hover:underline">সব দেখুন</button>
+          </div>
+          <div id="dashboardMemberList" class="divide-y divide-slate-100">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Recent Expenses -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-teal-600"></i>
+              সাম্প্রতিক খরচ
+            </h2>
+            <button onclick="switchTab('history')" class="text-xs font-semibold text-emerald-600 hover:underline">সব তালিকা</button>
+          </div>
+          <div id="dashboardRecentExpenses" class="divide-y divide-slate-100">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB 2: ADD EXPENSE ================= -->
+      <section id="tab-add-expense" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+              <i data-lucide="file-plus-2" class="w-5 h-5 text-emerald-600"></i>
+              নতুন খরচ যোগ করুন
+            </h2>
+          </div>
+
+          <form id="expenseForm" onsubmit="handleAddExpense(event)" class="space-y-4">
+            <!-- Expense Type Toggle -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1.5">খরচের ধরন নির্বাচন করুন</label>
+              <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl">
+                <button type="button" id="typeBtnShared" onclick="setExpenseType('shared')" class="py-2.5 rounded-lg text-sm font-semibold transition bg-emerald-600 text-white shadow-sm">
+                  গ্রুপ খরচ (সমান ভাগ)
+                </button>
+                <button type="button" id="typeBtnPersonal" onclick="setExpenseType('personal')" class="py-2.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-800">
+                  একক খরচ (ব্যক্তিগত)
+                </button>
+              </div>
+              <input type="hidden" id="expenseType" value="shared" />
+            </div>
+
+            <!-- Title -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">খরচের বিবরণ *</label>
+              <input type="text" id="expenseTitle" required placeholder="যেমন: হোটেল ভাড়া, রাতের খাবার, চা-নাস্তা..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm" />
+            </div>
+
+            <!-- Amount & Date -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">টাকার পরিমাণ (৳) *</label>
+                <input type="number" id="expenseAmount" required min="1" step="0.01" placeholder="0" oninput="updateSplitPreview()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm font-bold" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">তারিখ *</label>
+                <input type="date" id="expenseDate" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm" />
+              </div>
+            </div>
+
+            <!-- Paid By -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">কে পরিশোধ করেছেন?</label>
+              <select id="expensePaidBy" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 outline-none text-sm bg-white">
+                <!-- Populated by JS: Fund + members -->
+              </select>
+              <p class="text-[11px] text-slate-500 mt-1">গ্রুপ ফান্ড থেকে খরচ হলে "ট্যুর ফান্ড (ক্যাশ)" রাখুন। কোনো সদস্য নিজের পকেট থেকে দিলে তার নাম সিলেক্ট করুন (এটি তার জমা হিসেবে যুক্ত হবে)।</p>
+            </div>
+
+            <!-- SHARED: Member Checkboxes -->
+            <div id="sharedMembersBox" class="space-y-2 bg-emerald-50/60 p-3 rounded-xl border border-emerald-100">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-emerald-900">কার কার মধ্যে ভাগ হবে?</label>
+                <div class="flex gap-2">
+                  <button type="button" onclick="toggleAllSharedCheckboxes(true)" class="text-[11px] font-semibold text-emerald-700 hover:underline">সবাই</button>
+                  <button type="button" onclick="toggleAllSharedCheckboxes(false)" class="text-[11px] font-semibold text-slate-500 hover:underline">বাদ দিন</button>
+                </div>
+              </div>
+              <div id="sharedCheckboxesGrid" class="grid grid-cols-2 gap-2">
+                <!-- Populated by JS -->
+              </div>
+              <div id="splitPreviewText" class="text-xs font-semibold text-emerald-800 pt-1.5 border-t border-emerald-200/60">
+                জনপ্রতি ভাগ: ৳ ০
+              </div>
+            </div>
+
+            <!-- PERSONAL: Single Member Select -->
+            <div id="personalMemberBox" class="hidden space-y-2 bg-amber-50/70 p-3 rounded-xl border border-amber-200">
+              <label class="block text-xs font-semibold text-amber-900">কোন সদস্যের একক খরচ? (তার ব্যালেন্স থেকে কাটা হবে)</label>
+              <select id="personalTargetMember" class="w-full px-3.5 py-2.5 rounded-xl border border-amber-200 focus:border-amber-500 outline-none text-sm bg-white">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+              <i data-lucide="check" class="w-4 h-4"></i>
+              খরচ সংরক্ষণ করুন
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= TAB 3: PER-PERSON LEDGER ================= -->
+      <section id="tab-ledger" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-800">প্রত্যেকের আলাদা হিসাব</h2>
+            <p class="text-xs text-slate-500">বিস্তারিত দেখতে যেকোনো সদস্যের নামে ক্লিক করুন</p>
+          </div>
+          <button onclick="openDepositModal()" class="text-xs font-bold px-3 py-2 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition">
+            + জমা যোগ
+          </button>
+        </div>
+
+        <div id="ledgerCardsContainer" class="space-y-3">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ================= TAB 4: HISTORY / EXPENSE LIST ================= -->
+      <section id="tab-history" class="hidden space-y-4">
+        <!-- Filters -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-3 space-y-3">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <button onclick="setHistoryFilter('all')" id="filter-all" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shrink-0">সব খরচ</button>
+            <button onclick="setHistoryFilter('shared')" id="filter-shared" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">গ্রুপ খরচ</button>
+            <button onclick="setHistoryFilter('personal')" id="filter-personal" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0">একক খরচ</button>
+          </div>
+          <select id="historyMemberFilter" onchange="renderHistory()" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white outline-none">
+            <option value="all">সকল সদস্য</option>
+          </select>
+        </div>
+
+        <div id="historyListContainer" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+      <!-- ================= TAB 5: MEMBERS & DEPOSITS ================= -->
+      <section id="tab-members" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-800">সদস্য ও জমা ব্যবস্থাপনা</h2>
+            <button onclick="openAddMemberModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 transition">
+              + নতুন সদস্য
+            </button>
+          </div>
+          <p class="text-xs text-slate-500">নাম পরিবর্তন করতে পেন্সিল আইকনে ক্লিক করুন, আর টাকা জমা দিতে "+ জমা" বাটনে ক্লিক করুন।</p>
+        </div>
+
+        <div id="membersManageContainer" class="space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Sticky Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg bg-white border-t border-slate-200 z-30 shadow-lg">
+      <div class="grid grid-cols-5 h-16">
+        <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center gap-0.5 text-emerald-600">
+          <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span class="text-[11px] font-semibold">হিসাব</span>
+        </button>
+        <button onclick="switchTab('ledger')" id="nav-ledger" class="flex flex-col items-center justify-center gap-0.5 text-slate-500">
+          <i data-lucide="users" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium">প্রত্যেকে</span>
+        </button>
+        <button onclick="switchTab('add-expense')" id="nav-add-expense" class="flex flex-col items-center justify-center -mt-4">
+          <div class="w-12 h-12 rounded-full bg-emerald-600 text-white shadow-lg flex items-center justify-center border-4 border-white">
+            <i data-lucide="plus" class="w-6 h-6"></i>
+          </div>
+          <span class="text-[10px] font-semibold text-emerald-700 mt-0.5">খরচ</span>
+        </button>
+        <button onclick="switchTab('history')" id="nav-history" class="flex flex-col items-center justify-center gap-0.5 text-slate-500">
+          <i data-lucide="history" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium">তালিকা</span>
+        </button>
+        <button onclick="switchTab('members')" id="nav-members" class="flex flex-col items-center justify-center gap-0.5 text-slate-500">
+          <i data-lucide="wallet" class="w-5 h-5"></i>
+          <span class="text-[11px] font-medium">সদস্য ও জমা</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMessage">সম্পন্ন হয়েছে</span>
+  </div>
+
+  <!-- Quick Deposit Modal -->
+  <div id="depositModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-800">টাকা জমা যোগ করুন</h3>
+        <button onclick="closeModal('depositModal')" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="handleAddDeposit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">সদস্য নির্বাচন করুন</label>
+          <select id="depositMemberSelect" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white outline-none"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">জমার পরিমাণ (৳) *</label>
+            <input type="number" id="depositAmount" required min="1" step="0.01" placeholder="5000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">তারিখ</label>
+            <input type="date" id="depositDate" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">নোট (ঐচ্ছিক)</label>
+          <input type="text" id="depositNote" placeholder="যেমন: প্রথম কিস্তি / বিকাশ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-sm transition">
+          জমা সংরক্ষণ করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Member Detail Modal -->
+  <div id="memberDetailModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="detailMemberName" class="text-lg font-bold">সদস্য ১</h3>
+          <p class="text-xs text-emerald-100">ব্যক্তিগত জমা ও খরচের সম্পূর্ণ বিবরণ</p>
+        </div>
+        <button onclick="closeModal('memberDetailModal')" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="memberDetailContent" class="p-4 overflow-y-auto space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Rename Member Modal -->
+  <div id="memberEditModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="memberEditTitle" class="text-lg font-bold text-slate-800">সদস্য যোগ করুন</h3>
+        <button onclick="closeModal('memberEditModal')" class="p-1.5 rounded-lg bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="handleSaveMember(event)" class="space-y-3">
+        <input type="hidden" id="editMemberId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">সদস্যের নাম *</label>
+          <input type="text" id="editMemberName" required placeholder="যেমন: তানভীর আহমেদ" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white font-bold">সংরক্ষণ করুন</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Settings & Export/Backup Modal -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-2xl sm:rounded-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-800">সেটিংস, এক্সপোর্ট ও ব্যাকআপ</h3>
+        <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-lg bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- Tour Name -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-slate-600">ট্যুরের নাম</label>
+          <div class="flex gap-2">
+            <input type="text" id="tourNameInput" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-sm outline-none" />
+            <button onclick="saveTourName()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">সেভ</button>
+          </div>
+        </div>
+
+        <!-- CSV Exports -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-500 uppercase">Excel / Google Sheets এক্সপোর্ট (বাংলা সাপোর্টসহ)</h4>
+          <button onclick="exportSummaryCSV()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 font-semibold text-sm hover:bg-teal-100 transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            প্রত্যেকের হিসাব CSV ডাউনলোড
+          </button>
+          <button onclick="exportExpensesCSV()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold text-sm hover:bg-emerald-100 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            সকল খরচের তালিকা CSV ডাউনলোড
+          </button>
+        </div>
+
+        <!-- JSON Backup & Restore -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-500 uppercase">ডেটা ব্যাকআপ ও রিস্টোর</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="exportJSONBackup()" class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 text-slate-800 font-semibold text-sm hover:bg-slate-200">
+              <i data-lucide="database-backup" class="w-4 h-4"></i>
+              ব্যাকআপ (JSON)
+            </button>
+            <label class="flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-100 text-slate-800 font-semibold text-sm hover:bg-slate-200 cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i>
+              রিস্টোর করুন
+              <input type="file" accept=".json" onchange="importJSONBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Reset Data -->
+        <div class="pt-3 border-t border-slate-100">
+          <button onclick="confirmResetData()" class="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-red-50 text-red-700 border border-red-200 font-semibold text-sm hover:bg-red-100">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            সব ডেটা মুছে নতুন করে শুরু করুন
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install on Phone Instructions Modal -->
+  <div id="installModal" class="fixed inset-0 z-40 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+          <i data-lucide="smartphone" class="w-5 h-5 text-emerald-600"></i>
+          ফোনে ইনস্টল করার নিয়ম
+        </h3>
+        <button onclick="closeModal('installModal')" class="p-1.5 rounded-lg bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-sm text-slate-700 leading-relaxed">
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100">
+          <div class="font-bold text-emerald-900 mb-1">Android (Chrome):</div>
+          <ol class="list-decimal list-inside space-y-1 text-xs">
+            <li>উপরের ডানদিকের <b>⋮ (তিন ডট)</b> মেনুতে ক্লিক করুন।</li>
+            <li><b>"Add to Home screen"</b> অথবা <b>"Install app"</b> সিলেক্ট করুন।</li>
+            <li><b>Install</b> চাপলে আপনার ফোনে অ্যাপ আইকন চলে আসবে।</li>
+          </ol>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="font-bold text-slate-900 mb-1">iPhone (Safari):</div>
+          <ol class="list-decimal list-inside space-y-1 text-xs">
+            <li>নিচের <b>Share (তীর চিহ্ন)</b> আইকনে ট্যাপ করুন।</li>
+            <li>নিচে স্ক্রল করে <b>"Add to Home Screen"</b> সিলেক্ট করুন।</li>
+            <li>ডানদিকের উপরে <b>Add</b> চাপুন।</li>
+          </ol>
+        </div>
+        <p class="text-xs text-slate-500">টিপস: এই অ্যাপের সব হিসাব আপনার ফোনেই অটোমেটিক সেভ থাকে, তাই ইন্টারনেট ছাড়াও কাজ করবে।</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No native alert/confirm) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-4 shadow-2xl text-center">
+      <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 mx-auto flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 id="confirmTitle" class="text-base font-bold text-slate-800">নিশ্চিত করুন</h3>
+        <p id="confirmMessage" class="text-xs text-slate-500 mt-1">আপনি কি নিশ্চিত?</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal('confirmModal')" class="py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">বাতিল</button>
+        <button id="confirmYesBtn" class="py-2 rounded-xl bg-red-600 text-white text-sm font-semibold">হ্যাঁ, করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'bn_tour_expense_tracker_v1';
+    let currentHistoryFilter = 'all';
+
+    function getTodayISO() {
+      const d = new Date();
+      return d.toISOString().split('T')[0];
+    }
+
+    function createDefaultState() {
+      const members = [];
+      for (let i = 1; i <= 10; i++) {
+        members.push({ id: 'm_' + i, name: 'সদস্য ' + toBanglaNumber(i) });
+      }
+      return {
+        tourName: 'সাজেক / কক্সবাজার ট্যুর',
+        members: members,
+        deposits: [], // { id, memberId, amount, date, note }
+        expenses: []  // { id, title, amount, date, type: 'shared'|'personal', paidBy: 'fund'|memberId, splitBetween: [memberId...] }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.members)) return parsed;
+        }
+      } catch (e) {
+        console.error('Failed to load state:', e);
+      }
+      return createDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save state:', e);
+      }
+    }
+
+    // ==================== HELPERS ====================
+    const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+    function toBanglaNumber(val) {
+      return String(val).replace(/\d/g, d => bnDigits[d]);
+    }
+
+    function formatBDT(amount) {
+      const num = Number(amount) || 0;
+      const formatted = Math.round(num).toLocaleString('en-IN');
+      return '৳ ' + toBanglaNumber(formatted);
+    }
+
+    function getMemberName(id) {
+      const m = state.members.find(x => x.id === id);
+      return m ? m.name : 'অজানা সদস্য';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'pointer-events-none');
+      }, 2500);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    let confirmCallback = null;
+    function showConfirm(title, message, onYes) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onYes;
+      openModal('confirmModal');
+    }
+    document.getElementById('confirmYesBtn').addEventListener('click', () => {
+      closeModal('confirmModal');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    // ==================== CORE CALCULATIONS ====================
+    function calculateStats() {
+      const memberStats = {};
+      state.members.forEach(m => {
+        memberStats[m.id] = {
+          id: m.id,
+          name: m.name,
+          deposited: 0,
+          paidOutOfPocket: 0,
+          sharedShare: 0,
+          personalCost: 0,
+          totalCost: 0,
+          netBalance: 0
+        };
+      });
+
+      let totalDepositedFund = 0;
+      state.deposits.forEach(d => {
+        const amt = Number(d.amount) || 0;
+        totalDepositedFund += amt;
+        if (memberStats[d.memberId]) {
+          memberStats[d.memberId].deposited += amt;
+        }
+      });
+
+      let totalShared = 0;
+      let totalPersonal = 0;
+      let totalPaidFromFund = 0;
+
+      state.expenses.forEach(exp => {
+        const amt = Number(exp.amount) || 0;
+        if (exp.paidBy === 'fund') {
+          totalPaidFromFund += amt;
+        } else if (memberStats[exp.paidBy]) {
+          // If a member paid out of pocket, it counts as their contribution
+          memberStats[exp.paidBy].paidOutOfPocket += amt;
+        }
+
+        if (exp.type === 'shared') {
+          totalShared += amt;
+          const participants = (exp.splitBetween || []).filter(id => memberStats[id]);
+          if (participants.length > 0) {
+            const share = amt / participants.length;
+            participants.forEach(id => {
+              memberStats[id].sharedShare += share;
+            });
+          }
+        } else {
+          totalPersonal += amt;
+          const targetId = (exp.splitBetween || [])[0];
+          if (memberStats[targetId]) {
+            memberStats[targetId].personalCost += amt;
+          }
+        }
+      });
+
+      Object.values(memberStats).forEach(ms => {
+        ms.totalCost = ms.sharedShare + ms.personalCost;
+        // Net Balance = (Direct Deposit + Out-of-pocket Paid) - (Shared Share + Personal Cost)
+        ms.netBalance = (ms.deposited + ms.paidOutOfPocket) - ms.totalCost;
+      });
+
+      const remainingCash = totalDepositedFund - totalPaidFromFund;
+      const avgSharedPerPerson = state.members.length > 0 ? totalShared / state.members.length : 0;
+
+      return {
+        totalDepositedFund,
+        totalShared,
+        totalPersonal,
+        grandTotalExpense: totalShared + totalPersonal,
+        remainingCash,
+        avgSharedPerPerson,
+        memberStats: Object.values(memberStats)
+      };
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabId) {
+      const tabs = ['dashboard', 'add-expense', 'ledger', 'history', 'members'];
+      tabs.forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tabId);
+        const navBtn = document.getElementById('nav-' + t);
+        if (navBtn && t !== 'add-expense') {
+          navBtn.classList.toggle('text-emerald-600', t === tabId);
+          navBtn.classList.toggle('text-slate-500', t !== tabId);
+        }
+      });
+      if (tabId === 'add-expense') {
+        populateExpenseFormSelects();
+      }
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== RENDERING ====================
+    function renderAll() {
+      const stats = calculateStats();
+
+      // Header
+      document.getElementById('headerTourName').textContent = state.tourName;
+      document.getElementById('headerMemberCount').textContent = `${toBanglaNumber(state.members.length)} জন সদস্য • অটো সেভ চালু`;
+
+      // Dashboard KPIs
+      document.getElementById('kpiRemainingCash').textContent = formatBDT(stats.remainingCash);
+      document.getElementById('kpiTotalDeposit').textContent = formatBDT(stats.totalDepositedFund);
+      document.getElementById('kpiTotalShared').textContent = formatBDT(stats.totalShared);
+      document.getElementById('kpiTotalPersonal').textContent = formatBDT(stats.totalPersonal);
+      document.getElementById('kpiGrandTotalExpense').textContent = formatBDT(stats.grandTotalExpense);
+      document.getElementById('kpiTotalEntries').textContent = toBanglaNumber(state.expenses.length) + ' টি';
+      document.getElementById('avgPerPersonBadge').textContent = 'জনপ্রতি গ্রুপ খরচ: ' + formatBDT(stats.avgSharedPerPerson);
+
+      // Dashboard Member Preview
+      const dashMemList = document.getElementById('dashboardMemberList');
+      dashMemList.innerHTML = stats.memberStats.map(ms => {
+        const isPos = ms.netBalance >= 0;
+        const badgeCls = isPos ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700';
+        const label = isPos ? 'পাবেন' : 'দিবেন';
+        return `
+          <div onclick="openMemberDetail('${ms.id}')" class="px-4 py-2.5 flex items-center justify-between hover:bg-slate-50 cursor-pointer transition">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-slate-800 truncate">${ms.name}</div>
+              <div class="text-[11px] text-slate-500">জমা: ${formatBDT(ms.deposited + ms.paidOutOfPocket)} • খরচ: ${formatBDT(ms.totalCost)}</div>
+            </div>
+            <div class="text-right shrink-0 ml-2">
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-bold ${badgeCls}">
+                ${label} ${formatBDT(Math.abs(ms.netBalance))}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Dashboard Recent Expenses
+      const recentBox = document.getElementById('dashboardRecentExpenses');
+      const recent = [...state.expenses].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 5);
+      if (recent.length === 0) {
+        recentBox.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">এখনো কোনো খরচ যোগ করা হয়নি।</div>`;
+      } else {
+        recentBox.innerHTML = recent.map(exp => renderExpenseItemHTML(exp, false)).join('');
+      }
+
+      // Ledger Tab
+      const ledgerBox = document.getElementById('ledgerCardsContainer');
+      ledgerBox.innerHTML = stats.memberStats.map(ms => {
+        const isPos = ms.netBalance >= 0;
+        const badgeCls = isPos ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800';
+        const statusText = isPos ? 'পাবেন (Surplus)' : 'দিবেন (Due)';
+        return `
+          <div onclick="openMemberDetail('${ms.id}')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 hover:border-emerald-200 cursor-pointer transition space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center shrink-0">
+                  ${ms.name.charAt(0)}
+                </div>
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-800 truncate">${ms.name}</div>
+                  <div class="text-[11px] text-slate-500">বিস্তারিত দেখতে ক্লিক করুন</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeCls} shrink-0">
+                ${statusText}: ${formatBDT(Math.abs(ms.netBalance))}
+              </span>
+            </div>
+            <div class="grid grid-cols-4 gap-2 pt-2 border-t border-slate-100 text-center">
+              <div>
+                <div class="text-[10px] text-slate-500">মোট জমা</div>
+                <div class="text-xs font-bold text-emerald-700">${formatBDT(ms.deposited + ms.paidOutOfPocket)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500">গ্রুপ ভাগ</div>
+                <div class="text-xs font-bold text-slate-700">${formatBDT(ms.sharedShare)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500">একক খরচ</div>
+                <div class="text-xs font-bold text-amber-700">${formatBDT(ms.personalCost)}</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500">মোট খরচ</div>
+                <div class="text-xs font-bold text-slate-900">${formatBDT(ms.totalCost)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // History Tab
+      populateHistoryMemberFilter();
+      renderHistory();
+
+      // Members Management Tab
+      const memManage = document.getElementById('membersManageContainer');
+      memManage.innerHTML = stats.memberStats.map(ms => `
+        <div class="bg-white rounded-xl p-3.5 shadow-sm border border-slate-100 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-800 text-sm truncate">${ms.name}</div>
+            <div class="text-xs text-slate-500">ফান্ডে জমা: <span class="font-semibold text-emerald-700">${formatBDT(ms.deposited)}</span></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openDepositModal('${ms.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">+ জমা</button>
+            <button onclick="openRenameMemberModal('${ms.id}')" class="p-2 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200" title="নাম পরিবর্তন">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button onclick="confirmDeleteMember('${ms.id}')" class="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100" title="সদস্য মুছুন">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function renderExpenseItemHTML(exp, showDelete = true) {
+      const isShared = exp.type === 'shared';
+      const badge = isShared
+        ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700">গ্রুপ (${toBanglaNumber((exp.splitBetween || []).length)} জন)</span>`
+        : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700">একক • ${getMemberName((exp.splitBetween || [])[0])}</span>`;
+      const paidByText = exp.paidBy === 'fund' ? 'ফান্ড থেকে' : `${getMemberName(exp.paidBy)} দিয়েছেন`;
+      return `
+        <div class="px-4 py-3 flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-100">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-sm font-bold text-slate-800 truncate">${exp.title}</span>
+              ${badge}
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${toBanglaNumber(exp.date)} • ${paidByText}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-sm font-bold text-slate-900">${formatBDT(exp.amount)}</span>
+            ${showDelete ? `<button onclick="confirmDeleteExpense('${exp.id}')" class="p-1.5 rounded-lg text-red-500 hover:bg-red-50"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== EXPENSE FORM LOGIC ====================
+    function populateExpenseFormSelects() {
+      const paidBySelect = document.getElementById('expensePaidBy');
+      paidBySelect.innerHTML = `<option value="fund">ট্যুর ফান্ড (ক্যাশ)</option>` +
+        state.members.map(m => `<option value="${m.id}">${m.name} (নিজের পকেট থেকে)</option>`).join('');
+
+      const personalTarget = document.getElementById('personalTargetMember');
+      personalTarget.innerHTML = state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+
+      const grid = document.getElementById('sharedCheckboxesGrid');
+      grid.innerHTML = state.members.map(m => `
+        <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-emerald-100 cursor-pointer text-xs font-medium">
+          <input type="checkbox" name="splitMember" value="${m.id}" checked onchange="updateSplitPreview()" class="w-4 h-4 accent-emerald-600 rounded" />
+          <span class="truncate">${m.name}</span>
+        </label>
+      `).join('');
+
+      if (!document.getElementById('expenseDate').value) {
+        document.getElementById('expenseDate').value = getTodayISO();
+      }
+      updateSplitPreview();
+    }
+
+    function setExpenseType(type) {
+      document.getElementById('expenseType').value = type;
+      const isShared = type === 'shared';
+      document.getElementById('typeBtnShared').className = isShared
+        ? 'py-2.5 rounded-lg text-sm font-semibold transition bg-emerald-600 text-white shadow-sm'
+        : 'py-2.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-800';
+      document.getElementById('typeBtnPersonal').className = !isShared
+        ? 'py-2.5 rounded-lg text-sm font-semibold transition bg-amber-500 text-white shadow-sm'
+        : 'py-2.5 rounded-lg text-sm font-semibold transition text-slate-600 hover:text-slate-800';
+
+      document.getElementById('sharedMembersBox').classList.toggle('hidden', !isShared);
+      document.getElementById('personalMemberBox').classList.toggle('hidden', isShared);
+    }
+
+    function toggleAllSharedCheckboxes(checked) {
+      document.querySelectorAll('input[name="splitMember"]').forEach(cb => cb.checked = checked);
+      updateSplitPreview();
+    }
+
+    function updateSplitPreview() {
+      const amt = Number(document.getElementById('expenseAmount').value) || 0;
+      const checked = document.querySelectorAll('input[name="splitMember"]:checked').length;
+      const perPerson = checked > 0 ? amt / checked : 0;
+      document.getElementById('splitPreviewText').textContent = `জনপ্রতি ভাগ (${toBanglaNumber(checked)} জন): ${formatBDT(perPerson)}`;
+    }
+
+    function handleAddExpense(e) {
+      e.preventDefault();
+      const type = document.getElementById('expenseType').value;
+      const title = document.getElementById('expenseTitle').value.trim();
+      const amount = Number(document.getElementById('expenseAmount').value);
+      const date = document.getElementById('expenseDate').value || getTodayISO();
+      const paidBy = document.getElementById('expensePaidBy').value;
+
+      let splitBetween = [];
+      if (type === 'shared') {
+        splitBetween = Array.from(document.querySelectorAll('input[name="splitMember"]:checked')).map(cb => cb.value);
+        if (splitBetween.length === 0) {
+          showToast('অন্তত একজন সদস্য সিলেক্ট করুন!');
+          return;
+        }
+      } else {
+        splitBetween = [document.getElementById('personalTargetMember').value];
+      }
+
+      state.expenses.unshift({
+        id: 'exp_' + Date.now(),
+        title,
+        amount,
+        date,
+        type,
+        paidBy,
+        splitBetween
+      });
+      saveState();
+
+      document.getElementById('expenseTitle').value = '';
+      document.getElementById('expenseAmount').value = '';
+      updateSplitPreview();
+      showToast('খরচ সফলভাবে যোগ হয়েছে!');
+      switchTab('dashboard');
+    }
+
+    function confirmDeleteExpense(id) {
+      showConfirm('খরচ মুছবেন?', 'এই খরচের এন্ট্রিটি তালিকা থেকে মুছে ফেলা হবে।', () => {
+        state.expenses = state.expenses.filter(e => e.id !== id);
+        saveState();
+        renderAll();
+        showToast('খরচ মুছে ফেলা হয়েছে');
+      });
+    }
+
+    // ==================== HISTORY FILTERING ====================
+    function populateHistoryMemberFilter() {
+      const sel = document.getElementById('historyMemberFilter');
+      const currentVal = sel.value;
+      sel.innerHTML = `<option value="all">সকল সদস্য</option>` +
+        state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      if ([...sel.options].some(o => o.value === currentVal)) sel.value = currentVal;
+    }
+
+    function setHistoryFilter(filter) {
+      currentHistoryFilter = filter;
+      ['all', 'shared', 'personal'].forEach(f => {
+        const btn = document.getElementById('filter-' + f);
+        btn.className = f === filter
+          ? 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-600 text-white shrink-0'
+          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 shrink-0';
+      });
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const memFilter = document.getElementById('historyMemberFilter').value;
+      const list = state.expenses.filter(exp => {
+        if (currentHistoryFilter !== 'all' && exp.type !== currentHistoryFilter) return false;
+        if (memFilter !== 'all') {
+          const involved = (exp.splitBetween || []).includes(memFilter) || exp.paidBy === memFilter;
+          if (!involved) return false;
+        }
+        return true;
+      }).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      const container = document.getElementById('historyListContainer');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-sm text-slate-400 border border-slate-100">কোনো খরচ পাওয়া যায়নি।</div>`;
+      } else {
+        container.innerHTML = list.map(exp => renderExpenseItemHTML(exp, true)).join('');
+      }
+      lucide.createIcons();
+    }
+
+    // ==================== DEPOSITS & MEMBERS ====================
+    function openDepositModal(preselectMemberId = null) {
+      const sel = document.getElementById('depositMemberSelect');
+      sel.innerHTML = state.members.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      if (preselectMemberId) sel.value = preselectMemberId;
+      document.getElementById('depositDate').value = getTodayISO();
+      document.getElementById('depositAmount').value = '';
+      document.getElementById('depositNote').value = '';
+      openModal('depositModal');
+    }
+
+    function handleAddDeposit(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('depositMemberSelect').value;
+      const amount = Number(document.getElementById('depositAmount').value);
+      const date = document.getElementById('depositDate').value || getTodayISO();
+      const note = document.getElementById('depositNote').value.trim();
+
+      state.deposits.unshift({
+        id: 'dep_' + Date.now(),
+        memberId,
+        amount,
+        date,
+        note
+      });
+      saveState();
+      closeModal('depositModal');
+      renderAll();
+      showToast('টাকা জমা সফল হয়েছে!');
+    }
+
+    function openAddMemberModal() {
+      document.getElementById('memberEditTitle').textContent = 'নতুন সদস্য যোগ করুন';
+      document.getElementById('editMemberId').value = '';
+      document.getElementById('editMemberName').value = '';
+      openModal('memberEditModal');
+    }
+
+    function openRenameMemberModal(id) {
+      const m = state.members.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('memberEditTitle').textContent = 'সদস্যের নাম পরিবর্তন';
+      document.getElementById('editMemberId').value = m.id;
+      document.getElementById('editMemberName').value = m.name;
+      openModal('memberEditModal');
+    }
+
+    function handleSaveMember(e) {
+      e.preventDefault();
+      const id = document.getElementById('editMemberId').value;
+      const name = document.getElementById('editMemberName').value.trim();
+      if (!name) return;
+
+      if (id) {
+        const m = state.members.find(x => x.id === id);
+        if (m) m.name = name;
+        showToast('নাম আপডেট হয়েছে');
+      } else {
+        state.members.push({ id: 'm_' + Date.now(), name });
+        showToast('নতুন সদস্য যোগ হয়েছে');
+      }
+      saveState();
+      closeModal('memberEditModal');
+      renderAll();
+    }
+
+    function confirmDeleteMember(id) {
+      if (state.members.length <= 1) {
+        showToast('অন্তত একজন সদস্য থাকতে হবে');
+        return;
+      }
+      showConfirm('সদস্য মুছবেন?', 'এই সদস্যকে তালিকা থেকে মুছে ফেলা হবে।', () => {
+        state.members = state.members.filter(m => m.id !== id);
+        saveState();
+        renderAll();
+        showToast('সদস্য মুছে ফেলা হয়েছে');
+      });
+    }
+
+    // ==================== MEMBER DETAIL MODAL ====================
+    function openMemberDetail(id) {
+      const stats = calculateStats();
+      const ms = stats.memberStats.find(x => x.id === id);
+      if (!ms) return;
+
+      document.getElementById('detailMemberName').textContent = ms.name;
+      const deposits = state.deposits.filter(d => d.memberId === id);
+      const personalExps = state.expenses.filter(e => e.type === 'personal' && (e.splitBetween || [])[0] === id);
+      const sharedExps = state.expenses.filter(e => e.type === 'shared' && (e.splitBetween || []).includes(id));
+
+      const isPos = ms.netBalance >= 0;
+      const content = document.getElementById('memberDetailContent');
+      content.innerHTML = `
+        <div class="p-3.5 rounded-xl ${isPos ? 'bg-emerald-50 border border-emerald-200' : 'bg-red-50 border border-red-200'} text-center">
+          <div class="text-xs font-semibold ${isPos ? 'text-emerald-700' : 'text-red-700'}">বর্তমান ব্যালেন্স (${isPos ? 'পাবেন' : 'দিবেন'})</div>
+          <div class="text-2xl font-bold ${isPos ? 'text-emerald-800' : 'text-red-800'} mt-0.5">${formatBDT(Math.abs(ms.netBalance))}</div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-center text-xs">
+          <div class="p-2.5 bg-slate-50 rounded-xl"><div class="text-slate-500">ফান্ডে জমা</div><div class="font-bold text-emerald-700">${formatBDT(ms.deposited)}</div></div>
+          <div class="p-2.5 bg-slate-50 rounded-xl"><div class="text-slate-500">পকেট থেকে খরচ</div><div class="font-bold text-teal-700">${formatBDT(ms.paidOutOfPocket)}</div></div>
+          <div class="p-2.5 bg-slate-50 rounded-xl"><div class="text-slate-500">গ্রুপ খরচের ভাগ</div><div class="font-bold text-slate-800">${formatBDT(ms.sharedShare)}</div></div>
+          <div class="p-2.5 bg-slate-50 rounded-xl"><div class="text-slate-500">একক খরচ</div><div class="font-bold text-amber-700">${formatBDT(ms.personalCost)}</div></div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase mb-1.5">জমার ইতিহাস (${toBanglaNumber(deposits.length)} টি)</h4>
+          ${deposits.length === 0 ? '<p class="text-xs text-slate-400">কোনো জমা নেই</p>' : `
+            <div class="space-y-1.5">
+              ${deposits.map(d => `
+                <div class="flex justify-between items-center text-xs p-2 bg-emerald-50/60 rounded-lg">
+                  <div>
+                    <span class="font-semibold text-slate-800">${toBanglaNumber(d.date)}</span>
+                    ${d.note ? `<span class="text-slate-500"> • ${d.note}</span>` : ''}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-emerald-700">${formatBDT(d.amount)}</span>
+                    <button onclick="deleteDeposit('${d.id}', '${id}')" class="text-red-500 font-bold px-1">×</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase mb-1.5">একক খরচসমূহ (${toBanglaNumber(personalExps.length)} টি)</h4>
+          ${personalExps.length === 0 ? '<p class="text-xs text-slate-400">কোনো একক খরচ নেই</p>' : `
+            <div class="space-y-1.5">
+              ${personalExps.map(e => `
+                <div class="flex justify-between text-xs p-2 bg-amber-50/60 rounded-lg">
+                  <span>${e.title} (${toBanglaNumber(e.date)})</span>
+                  <span class="font-bold text-amber-800">${formatBDT(e.amount)}</span>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-slate-500 uppercase mb-1.5">গ্রুপ খরচের ভাগ (${toBanglaNumber(sharedExps.length)} টি)</h4>
+          ${sharedExps.length === 0 ? '<p class="text-xs text-slate-400">কোনো গ্রুপ খরচ নেই</p>' : `
+            <div class="space-y-1.5">
+              ${sharedExps.map(e => {
+                const share = e.amount / (e.splitBetween || []).length;
+                return `
+                  <div class="flex justify-between text-xs p-2 bg-slate-50 rounded-lg">
+                    <span>${e.title} (${toBanglaNumber((e.splitBetween || []).length)} জনে ভাগ)</span>
+                    <span class="font-bold text-slate-800">${formatBDT(share)}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+      openModal('memberDetailModal');
+    }
+
+    function deleteDeposit(depId, memberId) {
+      showConfirm('জমা মুছবেন?', 'এই জমার এন্ট্রিটি মুছে ফেলা হবে।', () => {
+        state.deposits = state.deposits.filter(d => d.id !== depId);
+        saveState();
+        renderAll();
+        openMemberDetail(memberId);
+        showToast('জমা মুছে ফেলা হয়েছে');
+      });
+    }
+
+    // ==================== SETTINGS, EXPORT & BACKUP ====================
+    function openSettingsModal() {
+      document.getElementById('tourNameInput').value = state.tourName;
+      openModal('settingsModal');
+    }
+
+    function openInstallModal() {
+      openModal('installModal');
+    }
+
+    function saveTourName() {
+      const val = document.getElementById('tourNameInput').value.trim();
+      if (val) {
+        state.tourName = val;
+        saveState();
+        renderAll();
+        showToast('ট্যুরের নাম আপডেট হয়েছে');
+      }
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportSummaryCSV() {
+      const stats = calculateStats();
+      let csv = '\uFEFFনাম,ফান্ডে জমা,পকেট থেকে পরিশোধ,গ্রুপ খরচের ভাগ,একক খরচ,মোট খরচ,ব্যালেন্স (পাবেন/দিবেন)\n';
+      stats.memberStats.forEach(ms => {
+        const status = ms.netBalance >= 0 ? 'পাবেন' : 'দিবেন';
+        csv += `"${ms.name}",${Math.round(ms.deposited)},${Math.round(ms.paidOutOfPocket)},${Math.round(ms.sharedShare)},${Math.round(ms.personalCost)},${Math.round(ms.totalCost)},${Math.round(ms.netBalance)} (${status})\n`;
+      });
+      downloadFile(csv, `tour-summary-${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('হিসাব সারসংক্ষেপ CSV ডাউনলোড হয়েছে');
+    }
+
+    function exportExpensesCSV() {
+      let csv = '\uFEFFতারিখ,বিবরণ,ধরন,টাকার পরিমাণ,কে দিয়েছেন,যাদের মধ্যে ভাগ / কার খরচ\n';
+      state.expenses.forEach(e => {
+        const typeBn = e.type === 'shared' ? 'গ্রুপ খরচ' : 'একক খরচ';
+        const paidBy = e.paidBy === 'fund' ? 'ট্যুর ফান্ড' : getMemberName(e.paidBy);
+        const members = (e.splitBetween || []).map(getMemberName).join(' | ');
+        csv += `"${e.date}","${e.title}","${typeBn}",${e.amount},"${paidBy}","${members}"\n`;
+      });
+      downloadFile(csv, `tour-expenses-${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('সকল খরচের CSV ডাউনলোড হয়েছে');
+    }
+
+    function exportJSONBackup() {
+      downloadFile(JSON.stringify(state, null, 2), `tour-backup-${getTodayISO()}.json`, 'application/json');
+      showToast('JSON ব্যাকআপ ডাউনলোড হয়েছে');
+    }
+
+    function importJSONBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data && Array.isArray(data.members) && Array.isArray(data.expenses)) {
+            state = data;
+            saveState();
+            renderAll();
+            closeModal('settingsModal');
+            showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
+          } else {
+            showToast('সঠিক ব্যাকআপ ফাইল নয়!');
+          }
+        } catch (err) {
+          showToast('ফাইল পড়তে সমস্যা হয়েছে!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function confirmResetData() {
+      showConfirm('সব ডেটা মুছবেন?', 'সকল জমা, খরচ ও সদস্যের নাম রিসেট হয়ে যাবে। ব্যাকআপ না থাকলে ফেরত পাওয়া যাবে না।', () => {
+        state = createDefaultState();
+        saveState();
+        renderAll();
+        closeModal('settingsModal');
+        showToast('সব ডেটা রিসেট করা হয়েছে');
+      });
+    }
+
+    // ==================== INIT ====================
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      // 1. Dynamically inject SVG app icon & Web App Manifest via Blob URL
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#059669"/>
+        <circle cx="256" cy="256" r="150" fill="none" stroke="#ffffff" stroke-width="28"/>
+        <polygon points="256,146 294,256 256,366 218,256" fill="#ffffff"/>
+        <circle cx="256" cy="256" r="22" fill="#059669"/>
+      </svg>`;
+      const iconDataUri = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+
+      const appleIcon = document.createElement('link');
+      appleIcon.rel = 'apple-touch-icon';
+      appleIcon.href = iconDataUri;
+      document.head.appendChild(appleIcon);
+
+      const manifest = {
+        name: 'ট্যুরের হিসাব',
+        short_name: 'ট্যুর হিসাব',
+        description: '১০ জনের গ্রুপ ট্যুরের খরচ ও জমা রাখার সহজ বাংলা অ্যাপ',
+        start_url: window.location.href,
+        display: 'standalone',
+        background_color: '#f3f4f6',
+        theme_color: '#059669',
+        orientation: 'portrait',
+        icons: [
+          {
+            src: iconDataUri,
+            sizes: '192x192 512x512',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = manifestUrl;
+      document.head.appendChild(manifestLink);
+
+      // 2. Register inline Service Worker via Blob URL (HTTPS / localhost only)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        const swCode = `
+          const CACHE_NAME = 'tour-hisab-cache-v1';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            event.respondWith(
+              fetch(event.request)
+                .then((response) => {
+                  const resClone = response.clone();
+                  caches.open(CACHE_NAME).then((cache) => {
+                    if (event.request.method === 'GET' && event.request.url.startsWith('http')) {
+                      cache.put(event.request, resClone).catch(() => {});
+                    }
+                  });
+                  return response;
+                })
+                .catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        try {
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {});
+        } catch (err) {
+          console.warn('Service Worker registration skipped:', err);
+        }
+      }
+
+      // 3. Listen for Android Chrome beforeinstallprompt event
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.classList.remove('hidden');
+      });
+
+      // 4. Hide banner if already installed as standalone app
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.classList.add('hidden');
+        showToast('অ্যাপটি সফলভাবে ইনস্টল হয়েছে!');
+      });
+
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+        const banner = document.getElementById('pwaInstallBanner');
+        if (banner) banner.classList.add('hidden');
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('অ্যাপটি ইনস্টল হচ্ছে...');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        openInstallModal();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPWA();
+      populateExpenseFormSelects();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
